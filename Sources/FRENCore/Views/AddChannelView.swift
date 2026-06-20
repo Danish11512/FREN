@@ -4,12 +4,26 @@ struct AddChannelView: View {
     @Environment(\.dismiss) private var dismiss
     let friendId: UUID
     let channelRepo: ChannelRepositoryProtocol
+    var existingChannel: Channel?  // nil = create, non-nil = edit
     @State private var selectedPlatform: Platform = .telegram
     @State private var contactId = ""
     @State private var displayName = ""
     @State private var isPrimary = false
 
     private var canSave: Bool { !contactId.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var isEditing: Bool { existingChannel != nil }
+
+    init(friendId: UUID, channelRepo: ChannelRepositoryProtocol, existingChannel: Channel? = nil) {
+        self.friendId = friendId
+        self.channelRepo = channelRepo
+        self.existingChannel = existingChannel
+        if let channel = existingChannel {
+            self._selectedPlatform = State(initialValue: channel.platform)
+            self._contactId = State(initialValue: channel.contactId)
+            self._displayName = State(initialValue: channel.displayName ?? "")
+            self._isPrimary = State(initialValue: channel.isPrimary)
+        }
+    }
 
     var body: some View {
         Form {
@@ -33,7 +47,7 @@ struct AddChannelView: View {
                 Toggle("Primary Channel", isOn: $isPrimary)
             }
         }
-        .navigationTitle("Add Channel")
+        .navigationTitle(isEditing ? "Edit Channel" : "Add Channel")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -50,13 +64,27 @@ struct AddChannelView: View {
 
     private func save() {
         do {
-            var channel = Channel(
-                friendId: friendId,
-                platform: selectedPlatform,
-                contactId: contactId.trimmingCharacters(in: .whitespaces),
-                displayName: displayName.isEmpty ? nil : displayName,
-                isPrimary: isPrimary
-            )
+            var channel: Channel
+            if let existing = existingChannel {
+                channel = Channel(
+                    id: existing.id,  // preserve ID for update
+                    friendId: existing.friendId,
+                    platform: selectedPlatform,
+                    contactId: contactId.trimmingCharacters(in: .whitespaces),
+                    displayName: displayName.isEmpty ? nil : displayName,
+                    isPrimary: isPrimary,
+                    createdAt: existing.createdAt,  // preserve original creation date
+                    updatedAt: Date()
+                )
+            } else {
+                channel = Channel(
+                    friendId: friendId,
+                    platform: selectedPlatform,
+                    contactId: contactId.trimmingCharacters(in: .whitespaces),
+                    displayName: displayName.isEmpty ? nil : displayName,
+                    isPrimary: isPrimary
+                )
+            }
             try channelRepo.save(&channel)
             dismiss()
         } catch {

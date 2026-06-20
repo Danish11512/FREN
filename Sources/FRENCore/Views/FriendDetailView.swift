@@ -52,7 +52,15 @@ struct FriendDetailView: View {
     private var channelsSection: some View {
         Section {
             ForEach(viewModel.channels) { channel in
-                ChannelRow(channel: channel)
+                NavigationLink {
+                    AddChannelView(
+                        friendId: friendId,
+                        channelRepo: viewModel.channelRepo,
+                        existingChannel: channel
+                    )
+                } label: {
+                    ChannelRow(channel: channel)
+                }
             }
             NavigationLink {
                 AddChannelView(friendId: friendId, channelRepo: viewModel.channelRepo)
