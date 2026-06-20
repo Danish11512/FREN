@@ -1,6 +1,7 @@
 import Foundation
+@testable import FRENCore
 
-final class MockChannelRepository: ChannelRepositoryProtocol {
+final class MockChannelRepository: @unchecked Sendable, ChannelRepositoryProtocol {
     private var channels: [Channel] = []
 
     func getAll(for friendId: UUID) throws -> [Channel] {

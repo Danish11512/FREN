@@ -1,13 +1,13 @@
 import SwiftUI
 
-struct FriendListView: View {
+public struct FriendListView: View {
     @State private var viewModel: FriendListViewModel
     @State private var showAddFriend = false
     let channelRepo: ChannelRepositoryProtocol
     let interactionRepo: InteractionRepositoryProtocol
     let lifeContextRepo: LifeContextRepositoryProtocol
 
-    init(friendRepo: FriendRepositoryProtocol, channelRepo: ChannelRepositoryProtocol,
+    public init(friendRepo: FriendRepositoryProtocol, channelRepo: ChannelRepositoryProtocol,
          interactionRepo: InteractionRepositoryProtocol, lifeContextRepo: LifeContextRepositoryProtocol) {
         self._viewModel = State(
             initialValue: FriendListViewModel(friendRepo: friendRepo, interactionRepo: interactionRepo)
@@ -17,7 +17,7 @@ struct FriendListView: View {
         self.lifeContextRepo = lifeContextRepo
     }
 
-    var body: some View {
+    public var body: some View {
         NavigationStack {
             List {
                 if !viewModel.overdueFriends.isEmpty {

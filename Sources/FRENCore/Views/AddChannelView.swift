@@ -24,7 +24,9 @@ struct AddChannelView: View {
             Section("Contact Info") {
                 TextField("Username / Phone / ID", text: $contactId)
                     .autocorrectionDisabled()
+                    #if os(iOS)
                     .textInputAutocapitalization(.never)
+                    #endif
                 TextField("Display Name (optional)", text: $displayName)
             }
             Section {
@@ -32,7 +34,9 @@ struct AddChannelView: View {
             }
         }
         .navigationTitle("Add Channel")
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }

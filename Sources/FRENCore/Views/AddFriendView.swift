@@ -18,7 +18,9 @@ struct AddFriendView: View {
                 .lineLimit(3...6)
         }
         .navigationTitle("Add Friend")
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }

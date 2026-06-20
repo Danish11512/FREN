@@ -2,22 +2,24 @@ import Foundation
 import GRDB
 
 /// Thread-safe database manager. Provides a single writer DatabasePool.
-final class AppDatabase: Sendable {
-    let dbPool: DatabasePool
+public final class AppDatabase: Sendable {
+    public let dbPool: DatabasePool
 
-    init(_ dbPool: DatabasePool) {
+    public init(_ dbPool: DatabasePool) {
         self.dbPool = dbPool
         try? migrator.migrate(dbPool)
     }
 
     /// Creates an in-memory database for testing.
-    static func inMemory() throws -> AppDatabase {
-        let dbPool = try DatabasePool(path: "")
+    public static func inMemory() throws -> AppDatabase {
+        let path = FileManager.default.temporaryDirectory
+            .appendingPathComponent("fren-test-\(UUID().uuidString).sqlite").path
+        let dbPool = try DatabasePool(path: path)
         return AppDatabase(dbPool)
     }
 
     /// Creates a file-based database at the given path.
-    static func atPath(_ path: String) throws -> AppDatabase {
+    public static func atPath(_ path: String) throws -> AppDatabase {
         let dbPool = try DatabasePool(path: path)
         return AppDatabase(dbPool)
     }

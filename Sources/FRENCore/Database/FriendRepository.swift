@@ -3,7 +3,7 @@ import GRDB
 
 // MARK: - Protocol
 
-protocol FriendRepositoryProtocol: Sendable {
+public protocol FriendRepositoryProtocol: Sendable {
     func getAll() throws -> [Friend]
     func getAllSortedByLastContact() throws -> [(friend: Friend, lastContact: Date?)]
     func getOverdue(after days: Int) throws -> [(friend: Friend, daysSinceContact: Int)]
@@ -14,16 +14,18 @@ protocol FriendRepositoryProtocol: Sendable {
 
 // MARK: - GRDB Implementation
 
-struct FriendRepository: FriendRepositoryProtocol {
-    let db: AppDatabase
+public struct FriendRepository: FriendRepositoryProtocol {
+    public let db: AppDatabase
 
-    func getAll() throws -> [Friend] {
+    public init(db: AppDatabase) { self.db = db }
+
+    public func getAll() throws -> [Friend] {
         try db.dbPool.read { db in
             try Friend.order(Column("sortOrder")).fetchAll(db)
         }
     }
 
-    func getAllSortedByLastContact() throws -> [(friend: Friend, lastContact: Date?)] {
+    public func getAllSortedByLastContact() throws -> [(friend: Friend, lastContact: Date?)] {
         try db.dbPool.read { db in
             let sql = """
                 SELECT f.*, MAX(i.occurredAt) AS lastContact
@@ -41,7 +43,7 @@ struct FriendRepository: FriendRepositoryProtocol {
         }
     }
 
-    func getOverdue(after days: Int) throws -> [(friend: Friend, daysSinceContact: Int)] {
+    public func getOverdue(after days: Int) throws -> [(friend: Friend, daysSinceContact: Int)] {
         try db.dbPool.read { db in
             let sql = """
                 SELECT f.*, MAX(i.occurredAt) AS lastContact,
@@ -61,20 +63,20 @@ struct FriendRepository: FriendRepositoryProtocol {
         }
     }
 
-    func getByID(_ id: UUID) throws -> Friend? {
+    public func getByID(_ id: UUID) throws -> Friend? {
         try db.dbPool.read { db in
             try Friend.filter(id: id).fetchOne(db)
         }
     }
 
-    func save(_ friend: inout Friend) throws {
+    public func save(_ friend: inout Friend) throws {
         friend.updatedAt = Date()
         try db.dbPool.write { db in
             try friend.save(db)
         }
     }
 
-    func delete(_ id: UUID) throws {
+    public func delete(_ id: UUID) throws {
         try db.dbPool.write { db in
             _ = try Friend.deleteOne(db, key: id)
         }

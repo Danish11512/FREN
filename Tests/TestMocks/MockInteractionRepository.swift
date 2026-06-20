@@ -1,6 +1,7 @@
 import Foundation
+@testable import FRENCore
 
-final class MockInteractionRepository: InteractionRepositoryProtocol {
+final class MockInteractionRepository: @unchecked Sendable, InteractionRepositoryProtocol {
     private var interactions: [Interaction] = []
 
     func getAll(for friendId: UUID, limit: Int) throws -> [Interaction] {

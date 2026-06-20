@@ -3,7 +3,7 @@ import GRDB
 
 // MARK: - Protocol
 
-protocol ChannelRepositoryProtocol: Sendable {
+public protocol ChannelRepositoryProtocol: Sendable {
     func getAll(for friendId: UUID) throws -> [Channel]
     func getPrimary(for friendId: UUID) throws -> Channel?
     func save(_ channel: inout Channel) throws
@@ -12,10 +12,12 @@ protocol ChannelRepositoryProtocol: Sendable {
 
 // MARK: - GRDB Implementation
 
-struct ChannelRepository: ChannelRepositoryProtocol {
-    let db: AppDatabase
+public struct ChannelRepository: ChannelRepositoryProtocol {
+    public let db: AppDatabase
 
-    func getAll(for friendId: UUID) throws -> [Channel] {
+    public init(db: AppDatabase) { self.db = db }
+
+    public func getAll(for friendId: UUID) throws -> [Channel] {
         try db.dbPool.read { db in
             try Channel
                 .filter(Column("friendId") == friendId.uuidString)
@@ -24,7 +26,7 @@ struct ChannelRepository: ChannelRepositoryProtocol {
         }
     }
 
-    func getPrimary(for friendId: UUID) throws -> Channel? {
+    public func getPrimary(for friendId: UUID) throws -> Channel? {
         try db.dbPool.read { db in
             try Channel
                 .filter(Column("friendId") == friendId.uuidString && Column("isPrimary") == true)
@@ -32,14 +34,14 @@ struct ChannelRepository: ChannelRepositoryProtocol {
         }
     }
 
-    func save(_ channel: inout Channel) throws {
+    public func save(_ channel: inout Channel) throws {
         channel.updatedAt = Date()
         try db.dbPool.write { db in
             try channel.save(db)
         }
     }
 
-    func delete(_ id: UUID) throws {
+    public func delete(_ id: UUID) throws {
         try db.dbPool.write { db in
             _ = try Channel.deleteOne(db, key: id)
         }

@@ -24,7 +24,9 @@ struct FriendDetailView: View {
             lifeContextSection
         }
         .navigationTitle(viewModel.friend?.name ?? "Friend")
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
+        #endif
         .onAppear { viewModel.load(friendId: friendId) }
     }
 

@@ -1,6 +1,7 @@
 import Foundation
+@testable import FRENCore
 
-final class MockLifeContextRepository: LifeContextRepositoryProtocol {
+final class MockLifeContextRepository: @unchecked Sendable, LifeContextRepositoryProtocol {
     private var contexts: [LifeContext] = []
 
     func getActive(for friendId: UUID) throws -> [LifeContext] {

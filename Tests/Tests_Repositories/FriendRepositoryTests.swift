@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import FREN
+@testable import FRENCore
 
 struct FriendRepositoryTests {
 

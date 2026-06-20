@@ -3,7 +3,7 @@ import GRDB
 
 // MARK: - Protocol
 
-protocol LifeContextRepositoryProtocol: Sendable {
+public protocol LifeContextRepositoryProtocol: Sendable {
     func getActive(for friendId: UUID) throws -> [LifeContext]
     func getAll(for friendId: UUID) throws -> [LifeContext]
     func save(_ context: inout LifeContext) throws
@@ -13,10 +13,12 @@ protocol LifeContextRepositoryProtocol: Sendable {
 
 // MARK: - GRDB Implementation
 
-struct LifeContextRepository: LifeContextRepositoryProtocol {
-    let db: AppDatabase
+public struct LifeContextRepository: LifeContextRepositoryProtocol {
+    public let db: AppDatabase
 
-    func getActive(for friendId: UUID) throws -> [LifeContext] {
+    public init(db: AppDatabase) { self.db = db }
+
+    public func getActive(for friendId: UUID) throws -> [LifeContext] {
         try db.dbPool.read { db in
             try LifeContext
                 .filter(Column("friendId") == friendId.uuidString && Column("isActive") == true)
@@ -25,7 +27,7 @@ struct LifeContextRepository: LifeContextRepositoryProtocol {
         }
     }
 
-    func getAll(for friendId: UUID) throws -> [LifeContext] {
+    public func getAll(for friendId: UUID) throws -> [LifeContext] {
         try db.dbPool.read { db in
             try LifeContext
                 .filter(Column("friendId") == friendId.uuidString)
@@ -34,20 +36,20 @@ struct LifeContextRepository: LifeContextRepositoryProtocol {
         }
     }
 
-    func save(_ context: inout LifeContext) throws {
+    public func save(_ context: inout LifeContext) throws {
         context.updatedAt = Date()
         try db.dbPool.write { db in
             try context.save(db)
         }
     }
 
-    func delete(_ id: UUID) throws {
+    public func delete(_ id: UUID) throws {
         try db.dbPool.write { db in
             _ = try LifeContext.deleteOne(db, key: id)
         }
     }
 
-    func markInactive(_ id: UUID) throws {
+    public func markInactive(_ id: UUID) throws {
         try db.dbPool.write { db in
             try db.execute(sql: "UPDATE lifeContext SET isActive = 0, updatedAt = ? WHERE id = ?",
                           arguments: [Date(), id.uuidString])

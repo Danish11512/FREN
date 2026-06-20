@@ -1,16 +1,16 @@
 import Foundation
 import GRDB
 
-struct LifeContext: Codable, FetchableRecord, PersistableRecord, Identifiable, Sendable {
-    var id: UUID
-    var friendId: UUID
-    var content: String
-    var category: LifeContextCategory
-    var isActive: Bool
-    var createdAt: Date
-    var updatedAt: Date
+public struct LifeContext: Codable, FetchableRecord, PersistableRecord, Identifiable, Sendable {
+    public var id: UUID
+    public var friendId: UUID
+    public var content: String
+    public var category: LifeContextCategory
+    public var isActive: Bool
+    public var createdAt: Date
+    public var updatedAt: Date
 
-    init(id: UUID = UUID(), friendId: UUID, content: String,
+    public init(id: UUID = UUID(), friendId: UUID, content: String,
          category: LifeContextCategory = .other, isActive: Bool = true,
          createdAt: Date = Date(), updatedAt: Date = Date()) {
         self.id = id
@@ -23,7 +23,7 @@ struct LifeContext: Codable, FetchableRecord, PersistableRecord, Identifiable, S
     }
 }
 
-enum LifeContextCategory: String, Codable, Sendable, CaseIterable {
+public enum LifeContextCategory: String, Codable, Sendable, CaseIterable {
     case work
     case personal
     case health

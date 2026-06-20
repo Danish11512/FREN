@@ -1,6 +1,7 @@
 import Foundation
+@testable import FRENCore
 
-final class MockFriendRepository: FriendRepositoryProtocol {
+final class MockFriendRepository: @unchecked Sendable, FriendRepositoryProtocol {
     private var friends: [Friend] = []
     private var interactions: [Interaction] = []
 
@@ -8,16 +9,16 @@ final class MockFriendRepository: FriendRepositoryProtocol {
         friends
     }
 
-    func getAllSortedByLastContact() throws -> [(Friend, Date?)] {
+    func getAllSortedByLastContact() throws -> [(friend: Friend, lastContact: Date?)] {
         // Sort by last interaction date (nil = oldest)
         friends.map { friend in
             let last = interactions
                 .filter { $0.friendId == friend.id }
                 .max(by: { $0.occurredAt < $1.occurredAt })?
                 .occurredAt
-            return (friend, last)
+            return (friend: friend, lastContact: last)
         }.sorted { a, b in
-            switch (a.1, b.1) {
+            switch (a.lastContact, b.lastContact) {
             case (nil, nil): return true
             case (nil, _): return true
             case (_, nil): return false
@@ -26,17 +27,17 @@ final class MockFriendRepository: FriendRepositoryProtocol {
         }
     }
 
-    func getOverdue(after days: Int) throws -> [(Friend, Int)] {
+    func getOverdue(after days: Int) throws -> [(friend: Friend, daysSinceContact: Int)] {
         let now = Date()
         return friends.compactMap { friend in
             let last = interactions
                 .filter { $0.friendId == friend.id }
                 .max(by: { $0.occurredAt < $1.occurredAt })?
                 .occurredAt
-            guard let last else { return (friend, 9999) }
+            guard let last else { return (friend: friend, daysSinceContact: 9999)}
             let daysSince = Calendar.current.dateComponents([.day], from: last, to: now).day ?? 0
             guard daysSince > days else { return nil }
-            return (friend, daysSince)
+            return (friend: friend, daysSinceContact: daysSince)
         }.sorted { $0.daysSinceContact > $1.daysSinceContact }
     }
 

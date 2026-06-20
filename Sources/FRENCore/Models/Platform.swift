@@ -1,6 +1,6 @@
 import Foundation
 
-enum Platform: String, CaseIterable, Codable, Sendable {
+public enum Platform: String, CaseIterable, Codable, Sendable {
     case imessage
     case whatsapp
     case telegram
